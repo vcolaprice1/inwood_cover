@@ -29,8 +29,10 @@
   "haromszek": {
     "region": "Hungary",
     "subtitle": "Háromszék County",
-    "labels": [],
-    "periods": [],
-    "date_note": "Historical boundary available; forest reconstructions are forthcoming."
+    "labels": ["1875–1876", "1914–1918"],
+    "periods": ["1875–1876", "1914–1918"],
+    "date_note": "Sheet dates span 1875–1876 for the earlier reconstruction and 1914–1918 for the later reconstruction.",
+    "early_note": "Map sheets dated 1875–1876.",
+    "late_note": "Map sheets dated 1914–1918."
   }
 }
