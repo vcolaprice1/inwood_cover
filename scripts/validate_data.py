@@ -1,5 +1,5 @@
 """Check numerical identities, analytical geometry validity, exports and display bounds."""
-import gzip,json,pathlib,sys
+import csv,gzip,json,pathlib,sys
 ROOT=pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'.gis-deps'))
 from shapely.geometry import shape
@@ -8,9 +8,12 @@ assert len(cat['cases'])==4
 for c in cat['cases']:
     assert -180<c['bounds'][0]<c['bounds'][2]<180
     assert -90<c['bounds'][1]<c['bounds'][3]<90
-    if not c['available']:
-        assert c['id']=='haromszek' and 'stats' not in c
-        continue
+    assert c['available']
+    for period in ['early','late']:
+        inside=c['stats'][period]-c['outside_boundary_km2'][period]
+        percent=100*inside/c['boundary_km2']
+        assert 0<=percent<=100
+        assert abs(c['coverage']['percent'][period]-percent)<1e-8
     s=c['stats']
     for lhs,rhs in [(s['early'],s['stable']+s['loss']),(s['late'],s['stable']+s['gain']),(s['net'],s['gain']-s['loss'])]: assert abs(lhs-rhs)<1e-6
     for k in ['early','late','stable','gain','loss']:
@@ -23,4 +26,8 @@ for c in cat['cases']:
     print(c['id'],': analytical exports and area identities OK')
 assert len(json.loads((DATA/'municipalities.geojson').read_text(encoding='utf-8'))['features'])==3
 assert all((ROOT/'dist'/p).exists() for p in ['index.html','style.css','app.js','vendor/leaflet.js','vendor/leaflet.css','data/natural.geojson'])
-print('All checks passed.')
+with (DATA/'forest-share.csv').open(encoding='utf-8-sig',newline='') as f:
+    rows=list(csv.DictReader(f))
+assert len(rows)==8
+assert len({(r['case'],r['period']) for r in rows})==8
+print('All checks passed, including eight study-area forest shares.')

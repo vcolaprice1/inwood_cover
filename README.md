@@ -2,7 +2,7 @@
 
 Live atlas: https://vcolaprice1.github.io/inwood_cover/
 
-An English-language historical forest GIS for Belluno, Dolina, Szeben and the forthcoming Háromszék case. Compare earlier and later reconstructions, persistent forest, gain and loss; use swipe or alternating views; inspect areas in hectares and square kilometres; download CSV and complete analytical GeoJSON.
+An English-language historical forest GIS for Belluno, Dolina, Szeben and Háromszék. Compare earlier and later reconstructions, persistent forest, gain and loss; use swipe or alternating views; inspect areas in hectares and square kilometres; download CSV and complete analytical GeoJSON.
 
 ## Chronology
 
@@ -11,7 +11,7 @@ An English-language historical forest GIS for Belluno, Dolina, Szeben and the fo
 | Belluno | 1875–1876; substitute sheets: Pieve di Cadore 1908, Aviano 1916, Conegliano 1918 | 1914–1918 |
 | Dolina, Galicia | 1876–1878 | Mainly 1914; Okormezo 1907; Porohy undated, provisionally attributed to the 1914 series |
 | Szeben | 1875–1879 | 1912–1915 |
-| Háromszék | Forthcoming | Forthcoming |
+| Háromszék | 1875–1876 | 1914–1918 |
 
 Dates and notes are maintained in `dist/data/chronology.json`. Run `python scripts/update_metadata.py` after editing it. This updates the catalogue and date labels in downloads without changing analytical geometry. The later Belluno dates apply to the second forest reconstruction already supplied to the project. The map periods are not spatially uniform; Belluno's substitute sheets overlap the later period.
 
@@ -60,7 +60,7 @@ The web map uses WGS84 geometry simplified by 5 m and omits components below 25 
 
 Belluno's study outline combines the supplied provincial boundary with Cortina d'Ampezzo, Livinallongo del Col di Lana and Colle Santa Lucia. Their separate municipal outlines refer to 1991.
 
-To add Háromszék forest coverage, populate its input filenames in `scripts/prepare_data.py` and its date metadata in `dist/data/chronology.json`, then regenerate. The interface automatically enables comparison when data are available.
+Háromszék includes both supplied forest reconstructions, retained in full, with persistence, gain and loss calculated using the same workflow as the other three study areas.
 
 ## Deployment
 
@@ -86,4 +86,4 @@ Natural Earth fallback data derive from 1:50m land, lakes and rivers, clipped to
 
 ## Forest share of the study area
 
-The sidebar reports the total study boundary area and the percentage covered by forest in each reconstruction. Forest share = (total reconstructed forest minus forest outside the study boundary) / total study boundary area × 100. The denominator includes all land and water in the boundary, including the three municipalities for Belluno. Changes in this share are percentage points. Full forest-area totals and map layers remain unchanged. The six-period CSV is `dist/data/forest-share.csv`. Run `python scripts/coverage_ratios.py` to refresh these values from analytical areas; full data preparation also generates them. Háromszék shows only its total study area until forest data are available.
+The sidebar reports the total study boundary area and the percentage covered by forest in each reconstruction. Forest share = (total reconstructed forest minus forest outside the study boundary) / total study boundary area × 100. The denominator includes all land and water in the boundary, including the three municipalities for Belluno. Changes in this share are percentage points. Full forest-area totals and map layers remain unchanged. The eight-period CSV is `dist/data/forest-share.csv`. Run `python scripts/coverage_ratios.py` to refresh these values from analytical areas; full data preparation also generates them.

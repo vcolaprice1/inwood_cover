@@ -78,7 +78,7 @@ def main():
       ('belluno','Belluno','Italia','Provincia e tre comuni oggi bellunesi','Provincia_Belluno_1881.geojson',['Copertura_TMS_1Aus.geojson','Copertura_TMS_3Aus.geojson'],['TMS 1 Aus','TMS 3 Aus']),
       ('dolina','Dolina','Galizia','Distretto di Dolina','Dolyna_District.geojson',['Copertura_Dolina_1877.geojson','Copertura_Dolina_1914.geojson'],['1877','1914']),
       ('szeben','Szeben','Ungheria','Contea di Szeben','Szeben_County.geojson',['Copertura_Fogaras_1875.geojson','Copertura_Fogaras_1914.geojson'],['1875','1914']),
-      ('haromszek','Háromszék','Ungheria','Contea di Háromszék','Haromszek_County.geojson',[],[])]
+      ('haromszek','Háromszék','Ungheria','Contea di Háromszék','Haromszek_County.geojson',['Copertura_Harom_1875-76_no-hist-bord.geojson','Copertura_Harom_1914-1918_no-hist-bord.geojson'],['1875–1876','1914–1918'])]
     chronology=json.loads((OUT/'chronology.json').read_text(encoding='utf-8'))
     cases=[]; boundaries=[]; rows=[]
     for key,name,region,subtitle,boundaryfile,files,labels in specs:
