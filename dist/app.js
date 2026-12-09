@@ -91,7 +91,7 @@ async function chooseBase(){
 }
 async function init(){
  try{
-  const [cat,emp,borders,munis,lands]=await Promise.all(['catalog.json','empire.geojson','boundaries.geojson','municipalities.geojson','lands.geojson'].map(n=>getJSON('data/'+n)));catalog=cat;
+  const [cat,emp,borders,munis,lands]=await Promise.all(['catalog.json?v=haromszek-20261209','empire.geojson','boundaries.geojson','municipalities.geojson','lands.geojson'].map(n=>getJSON('data/'+n)));catalog=cat;
   const outline=(data,style,tooltip=false)=>L.geoJSON(data,{pane:'borders',renderer:renderers.borders,interactive:tooltip,style:{fill:false,...style},onEachFeature:tooltip?(f,l)=>l.bindTooltip(f.properties.name):undefined});
   landsLayer=L.featureGroup([outline(lands,{color:'#fff',weight:4,opacity:.8}),outline(lands,{color:'#655367',weight:1.7,opacity:.85,dashArray:'6 3'},true)]).addTo(map);
   empireLayer=L.featureGroup([outline(emp,{color:'#fff',weight:6.5,opacity:.9}),outline(emp,{color:'#172a40',weight:3.5,opacity:.9})]).addTo(map);
