@@ -86,8 +86,12 @@ Natural Earth fallback data derive from 1:50m land, lakes and rivers, clipped to
 
 ## Forest share of the study area
 
-The sidebar reports the total study boundary area and the percentage covered by forest in each reconstruction. Forest share = (total reconstructed forest minus forest outside the study boundary) / total study boundary area × 100. The denominator includes all land and water in the boundary, including the three municipalities for Belluno. Changes in this share are percentage points. Full forest-area totals and map layers remain unchanged. The nine-record CSV is `dist/data/forest-share.csv`. Run `python scripts/coverage_ratios.py` to refresh these values from analytical areas; full data preparation also generates them.
+The sidebar reports the total study boundary area and the percentage covered by forest in each reconstruction. Forest share = (total reconstructed forest minus forest outside the study boundary) / total study boundary area × 100. The denominator includes all land and water in the boundary, including the three municipalities for Belluno. Changes in this share are percentage points. Full forest-area totals and map layers remain unchanged. The ten-record CSV is `dist/data/forest-share.csv`. Run `python scripts/coverage_ratios.py` to refresh these values from analytical areas; full data preparation also generates them.
 
 ## Second Military Survey
 
-Run `python scripts/add_sms.py GIS_ROOT` after rebuilding the reference periods or refreshing coverage ratios, then run `python scripts/validate_data.py`. Dolina uses the revised, merged layer `parti_singole` in Dolina_SMS_cover.gpkg. The overlapping partial extraction is excluded. The dates 1861–1864 indicate publication. Links #dolina/early and #dolina/late compare SMS with 1876–1878 and 1914 respectively. #dolina/original retains the previous pair. These keys also identify the target dates in the SMS change rows of areas.csv.
+Run `python scripts/add_sms.py GIS_ROOT` after rebuilding the reference periods or refreshing coverage ratios, then run `python scripts/add_clc.py GIS_ROOT` and `python scripts/validate_data.py`. Dolina uses the revised, merged layer `parti_singole` in Dolina_SMS_cover.gpkg. The overlapping partial extraction is excluded. The dates 1861–1864 indicate publication. Links #dolina/early and #dolina/late compare SMS with 1876–1878 and 1914 respectively. #dolina/original retains the previous pair. These keys also identify the target dates in the SMS change rows of areas.csv.
+
+## CORINE Land Cover 2018
+
+Dolina uses the union of classes 311, 312, 313 and 324 in the clipped layer `ritagliato_da_maschera` of Dolina_CLC18.gpkg. This includes transitional woodland/shrub. Links #dolina/sms-clc, #dolina/early-clc and #dolina/late-clc compare 1861-1864, 1876-1878 and 1914 with 2018.

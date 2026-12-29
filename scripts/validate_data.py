@@ -6,7 +6,7 @@ from shapely.geometry import shape
 DATA=ROOT/'dist/data';cat=json.loads((DATA/'catalog.json').read_text(encoding='utf-8'))
 assert len(cat['cases'])==4
 cases=cat['cases']
-for c in cases + [{**case, **pair} for case in cases for pair in case.get('sms',{}).get('comparisons',{}).values()]:
+for c in cases + [{**case, **pair} for case in cases for group in ('sms','clc') for pair in case.get(group,{}).get('comparisons',{}).values()]:
     assert -180<c['bounds'][0]<c['bounds'][2]<180
     assert -90<c['bounds'][1]<c['bounds'][3]<90
     assert c['available']
@@ -30,7 +30,7 @@ assert len(json.loads((DATA/'municipalities.geojson').read_text(encoding='utf-8'
 assert all((ROOT/'dist'/p).exists() for p in ['index.html','style.css','app.js','vendor/leaflet.js','vendor/leaflet.css','data/natural.geojson'])
 with (DATA/'forest-share.csv').open(encoding='utf-8-sig',newline='') as f:
     rows=list(csv.DictReader(f))
-expected=sum(2+int('sms' in c) for c in cases)
+expected=sum(2+int('sms' in c)+int('clc' in c) for c in cases)
 assert len(rows)==expected
 assert len({(r['case'],r['period']) for r in rows})==expected
 print('All checks passed, including all study-area forest shares.')
