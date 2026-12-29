@@ -3,7 +3,7 @@ const $=id=>document.getElementById(id);
 const COLORS={early:'#526573',late:'#6535a5',stable:'#657276',gain:'#7635c5',loss:'#e65316'};
 const NAMES={early:'Earlier reconstruction',late:'Later reconstruction',stable:'Persistent forest',gain:'Forest gain',loss:'Forest loss'};
 const fmt=(n,d=1)=>new Intl.NumberFormat('en-GB',{maximumFractionDigits:d,minimumFractionDigits:d}).format(n);
-let catalog,current,mode='changes',unit='ha',opacity=.8,timer=null,request=0,baseRequest=0,baseLayer;
+let catalog,current,mode='changes',opacity=.8,timer=null,request=0,baseRequest=0,baseLayer;
 const dataCache=new Map(),layerCache=new Map();
 const map=L.map('map',{zoomControl:false,preferCanvas:true,minZoom:3,maxZoom:18}).setView([47.2,19],5);
 L.control.zoom({position:'topright'}).addTo(map);L.control.scale({imperial:false,position:'bottomleft'}).addTo(map);
@@ -13,16 +13,46 @@ const renderers=Object.fromEntries(['early','late','changes','borders','natural'
 let empireLayer,landsLayer,boundaryLayer,municipalityLayer,visibleLayers=[];
 function error(message){$('map-error').textContent=message;$('map-error').hidden=!message;}
 async function getJSON(path){if(!dataCache.has(path)){dataCache.set(path,fetch(path).then(r=>{if(!r.ok)throw new Error(`File unavailable: ${path}`);return r.json();}).catch(e=>{dataCache.delete(path);throw e;}));}return dataCache.get(path);}
-function area(n){return fmt(n*(unit==='ha'?100:1));}
-function unitLabel(){return unit==='ha'?'ha':'km²';}
+function years(label){return label.replace(/[^0-9–-]/g,'');}
+function seriesFor(base){
+ const dates=new Map();
+ for(const pair of [base,...Object.values(base.sms?.comparisons||{}),...Object.values(base.clc?.comparisons||{})]){
+  ['early','late'].forEach((key,i)=>{
+   const year=years(pair.labels[i]);
+   dates.set(year,{year,km2:pair.stats[key],inside:pair.coverage.forest_inside_km2[key],share:pair.coverage.percent[key]});
+  });
+ }
+ return [...dates.values()].sort((a,b)=>parseInt(a.year)-parseInt(b.year));
+}
+function signed(n){return (n>0?'+':'')+fmt(n,2);}
+function cells(n,format=x=>fmt(x,2)){return `<td>${format(n*100)}</td><td>${format(n)}</td>`;}
+function showSeries(){
+ const rows=seriesFor(catalog.cases.find(c=>c.id===current.id));
+ $('study-area-total').textContent=`Study area · ${fmt(current.boundary_km2*100,2)} ha · ${fmt(current.boundary_km2,2)} km²`;
+ $('forest-share').innerHTML=`<table class="numbers" aria-label="Forest area by map date">
+ <thead><tr><th scope="col">Year</th><th scope="col">ha</th><th scope="col">km²</th><th scope="col">Share</th></tr></thead>
+ <tbody>${rows.map(r=>`<tr class="${current.labels.includes(r.year)?'selected':''}"><th scope="row">${r.year}</th>${cells(r.km2)}<td><b>${fmt(r.share,2)}%</b></td></tr>`).join('')}</tbody></table>
+ <p class="small">Areas include all mapped forest. Share counts only forest within the study boundary.</p>`;
+ const csv=[['study_area','years','forest_ha','forest_km2','forest_inside_ha','forest_inside_km2','study_area_ha','study_area_km2','share_percent'],
+ ...rows.map(r=>[current.name,r.year,r.km2*100,r.km2,r.inside*100,r.inside,current.boundary_km2*100,current.boundary_km2,r.share])];
+ $('export-series').href='data:text/csv;charset=utf-8,'+encodeURIComponent('\uFEFF'+csv.map(row=>row.join(',')).join('\r\n'));
+ $('export-series').download=current.id+'-forest-series.csv';
+}
+function showChange(){
+ const s=current.stats;
+ $('stats').innerHTML=`<table class="numbers" aria-label="Change in forest area"><thead><tr><th scope="col">${current.labels.join(' → ')}</th><th scope="col">ha</th><th scope="col">km²</th></tr></thead>
+ <tbody>${['stable','gain','loss'].map(k=>`<tr><th scope="row">${swatch(k)} ${NAMES[k]}</th>${cells(s[k])}</tr>`).join('')}</tbody>
+ <tfoot><tr><th scope="row">Net change</th>${cells(s.net,signed)}</tr></tfoot></table>
+ <p class="small">Forest area changed by <b>${signed(s.net_pct)}%</b> relative to ${current.labels[0]}. Forest share changed by <b>${signed(current.coverage.change_percentage_points)}</b> percentage points.</p>`;
+}
 function fit(){if(!current)return;const [w,s,e,n]=current.bounds;map.fitBounds([[s,w],[n,e]],{paddingTopLeft:[35,85],paddingBottomRight:[35,90],maxZoom:10});}
 function stopAnimation(){clearInterval(timer);timer=null;$('animate').textContent='▶ Alternate the two maps';$('animation-note').hidden=true;}
 function swatch(k){return `<i class="swatch" style="background:${COLORS[k]}"></i>`;}
 function fileStem(k){return current.files?.[k] || current.id+'-'+k;}
 function layerName(k){return k==='early'?current.labels[0]:k==='late'?current.labels[1]:NAMES[k];}
 function updateStats(){
- document.querySelectorAll('[data-mode="early"],[data-mode="late"]').forEach(b=>b.textContent=current.sms?layerName(b.dataset.mode):b.dataset.mode==='early'?'Earlier':'Later');
- $('date-note').textContent=current.date_note;
+ document.querySelectorAll('[data-mode="early"],[data-mode="late"]').forEach(b=>b.textContent=layerName(b.dataset.mode));
+ $('date-note').textContent=current.date_note.replace(/^\* /,'').replace(' (SMS)','');
  $('clc-note').hidden=current.files?.late!=='dolina-clc';
  $('map-title').textContent=`${current.name} · ${current.region}`;
  $('period').textContent=current.available?`${current.labels[0]} → ${current.labels[1]}`:'Forest reconstructions forthcoming';
@@ -30,11 +60,8 @@ function updateStats(){
  document.querySelectorAll('.case').forEach(b=>{b.classList.toggle('active',b.dataset.case===current.id);b.setAttribute('aria-pressed',String(b.dataset.case===current.id));});
  document.querySelectorAll('[data-mode]').forEach(b=>b.disabled=!current.available);$('animate').disabled=!current.available;
  $('downloads').innerHTML='';
- $('study-area-total').textContent=`Total study area: ${area(current.boundary_km2)} ${unitLabel()}`;
- $('forest-share').innerHTML=current.available?`<div class="share-title">Forest share of study area</div><div class="share-periods">${['early','late'].map((k,i)=>`<div><label>${current.labels[i]}</label><strong>${fmt(current.coverage.percent[k],2)}%</strong><span>${area(current.coverage.forest_inside_km2[k])} ${unitLabel()} of forest within the boundary</span></div>`).join('')}</div><p class="small">${current.coverage.change_percentage_points>=0?'+':''}${fmt(current.coverage.change_percentage_points,2)} percentage points between reconstructions.</p><a href="data/forest-share.csv?v=clc18-1" download>↓ Export forest shares · CSV</a>`:'<p class="small">Forest share unavailable until the reconstructions are added.</p>';
- if(!current.available){$('stats').innerHTML='<p class="empty">The fourth study area is ready for future reconstructions.<br><b>No forest cover data available yet.</b></p>';$('quality').textContent='Only the administrative boundary is available. No forest area has been calculated.';return;}
- const s=current.stats;
- $('stats').innerHTML=`<div class="stat-periods"><div><label>${current.labels[0]}</label><strong>${area(s.early)}</strong><small>${unitLabel()}</small></div><div><label>${current.labels[1]}</label><strong>${area(s.late)}</strong><small>${unitLabel()}</small></div></div>`+['stable','gain','loss'].map(k=>`<div class="stat-row">${swatch(k)}<span>${NAMES[k]}</span><strong>${area(s[k])} ${unitLabel()}</strong></div>`).join('')+`<div class="stat-row net"><span>Net change<br><small>${s.net_pct>=0?'+':''}${fmt(s.net_pct)}% relative to earlier forest area</small></span><strong>${s.net>=0?'+':''}${area(s.net)} <small>${unitLabel()}</small></strong></div>`;
+ showSeries();
+ showChange();
  for(const k of ['early','late','stable','gain','loss']){const a=document.createElement('a');a.href=`data/${fileStem(k)}.full.geojson.gz`;a.download='';a.textContent=`↓ ${layerName(k)} · Full GeoJSON (.gz)`;$('downloads').append(a);}
  $('quality').innerHTML=`Study area boundary: ${fmt(current.boundary_km2,3)} km².<br>Retained forest outside the study boundary: ${fmt(current.outside_boundary_km2.early,4)} / ${fmt(current.outside_boundary_km2.late,4)} km².<br>Forest inside the 1910 imperial boundary: ${fmt(current.inside_empire_km2.early,3)} / ${fmt(current.inside_empire_km2.late,3)} km².<br>Values are shown in earlier / later order.`;
 }
@@ -76,10 +103,11 @@ async function chooseCase(id,pair='early',zoom=true){
   const options={...base.sms.comparisons,original:base,...base.clc?.comparisons};
   if(!Object.hasOwn(options,pair))pair='early';
   select.replaceChildren(...Object.entries(options).map(([key,c])=>
-   new Option((['early','late','sms-clc'].includes(key)?'SMS ':'')+c.labels.join(' → '),key)));
+   new Option(c.labels.map(years).join(' → '),key)));
   select.value=pair;
   current={...base,...options[pair]};
  }
+ current={...current,labels:current.labels.map(years)};
  history.replaceState(null,'','#'+base.id+(base.sms?'/'+pair:''));
  updateStats();
  if(zoom)fit();
@@ -114,11 +142,11 @@ async function chooseBase(){
 }
 async function init(){
  try{
-  const [cat,emp,borders,munis,lands]=await Promise.all(['catalog.json?v=clc18-1','empire.geojson','boundaries.geojson','municipalities.geojson','lands.geojson'].map(n=>getJSON('data/'+n)));catalog=cat;
+  const [cat,emp,borders,munis,lands]=await Promise.all(['catalog.json?v=series-1','empire.geojson','boundaries.geojson','municipalities.geojson','lands.geojson'].map(n=>getJSON('data/'+n)));catalog=cat;
   const outline=(data,style,tooltip=false)=>L.geoJSON(data,{pane:'borders',renderer:renderers.borders,interactive:tooltip,style:{fill:false,...style},onEachFeature:tooltip?(f,l)=>l.bindTooltip(f.properties.name):undefined});
   landsLayer=L.featureGroup([outline(lands,{color:'#fff',weight:4,opacity:.8}),outline(lands,{color:'#655367',weight:1.7,opacity:.85,dashArray:'6 3'},true)]).addTo(map);
   empireLayer=L.featureGroup([outline(emp,{color:'#fff',weight:6.5,opacity:.9}),outline(emp,{color:'#172a40',weight:3.5,opacity:.9})]).addTo(map);
-  $('chronology').innerHTML=cat.cases.map(c=>`<div class="chronology-case"><h4>${c.name} · ${c.region}</h4>${c.available?`${c.sms?'<p><b>SMS</b><br>'+c.sms.note+'</p>':''}<p><b>${c.periods[0]}</b><br>${c.early_note}</p><p><b>${c.periods[1]}</b><br>${c.late_note}</p>${c.clc?'<p><b>CLC 2018</b><br>'+c.clc.note+'</p>':''}`:'<p>Forest reconstructions forthcoming.</p>'}</div>`).join('');
+  $('chronology').innerHTML=cat.cases.map(c=>`<div class="chronology-case"><h4>${c.name} · ${c.region}</h4>${c.available?`${c.sms?'<p><b>'+years(c.sms.label)+'</b><br>'+c.sms.note.replace(' (SMS)','')+'</p>':''}<p><b>${c.periods[0]}</b><br>${c.early_note}</p><p><b>${c.periods[1]}</b><br>${c.late_note}</p>${c.clc?'<p><b>2018</b><br>'+c.clc.note+'</p>':''}`:'<p>Forest reconstructions forthcoming.</p>'}</div>`).join('');
   boundaryLayer=L.geoJSON(borders,{pane:'borders',renderer:renderers.borders,style:{color:'#4a4336',weight:1.8,opacity:.9,fill:false},onEachFeature:(f,l)=>l.bindTooltip(f.properties.name)}).addTo(map);
   municipalityLayer=L.geoJSON(munis,{pane:'borders',renderer:renderers.borders,style:{color:'#997324',weight:2,dashArray:'3 3',opacity:.9,fill:false},onEachFeature:(f,l)=>l.bindTooltip(f.properties.name+' · municipal boundary, 1991')}).addTo(map);
   for(const c of cat.cases){const b=document.createElement('button');b.className='case';b.dataset.case=c.id;b.innerHTML=`<b>${c.name}</b><small class="${c.available?'':'pending'}">${c.available?c.region:'Forthcoming'}</small>`;b.onclick=()=>chooseCase(c.id);$('cases').append(b);}
@@ -126,7 +154,7 @@ async function init(){
  }catch(e){$('loading').hidden=true;error('Unable to start the atlas. '+e.message);}
 }
 document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{stopAnimation();mode=b.dataset.mode;render();});
-$('unit').onchange=()=>{unit=$('unit').value;updateStats();};$('fit').onclick=fit;$('empire-fit').onclick=()=>map.fitBounds(empireLayer.getBounds(),{padding:[45,60]});
+$('fit').onclick=fit;$('empire-fit').onclick=()=>map.fitBounds(empireLayer.getBounds(),{padding:[45,60]});
 $('opacity').oninput=()=>{opacity=Number($('opacity').value)/100;$('opacity-value').textContent=$('opacity').value+'%';visibleLayers.forEach(l=>l.setStyle({fillOpacity:opacity}));};
 $('swipe').oninput=clipSwipe;map.on('move zoom zoomend moveend resize',()=>requestAnimationFrame(clipSwipe));
 $('animate').onclick=async()=>{if(timer){stopAnimation();return;}mode='early';await render();if(!current.available)return;$('animation-note').hidden=false;$('animate').textContent='Ⅱ Stop alternating';timer=setInterval(()=>{mode=mode==='early'?'late':'early';render();},1800);};
