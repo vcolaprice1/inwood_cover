@@ -95,3 +95,7 @@ Run `python scripts/add_sms.py GIS_ROOT` after rebuilding the reference periods 
 ## CORINE Land Cover 2018
 
 Dolina uses the union of classes 311, 312, 313 and 324 in the clipped layer `ritagliato_da_maschera` of Dolina_CLC18.gpkg. This includes transitional woodland/shrub. Links #dolina/sms-clc, #dolina/early-clc and #dolina/late-clc compare 1861-1864, 1876-1878 and 1914 with 2018.
+
+## Dolina sensitivity analysis
+
+Run scripts/add_clc.py after scripts/add_sms.py to build both definitions. The standard link #dolina/late-clc includes class 324. Append /strict for classes 311, 312 and 313 only. Both rows appear in the time series. Full totals and change layers use the complete mapped extent. Forest shares use only the area inside the district. The scenario spread is not an uncertainty interval.

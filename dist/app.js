@@ -27,14 +27,23 @@ function seriesFor(base){
 function signed(n){return (n>0?'+':'')+fmt(n,2);}
 function cells(n,format=x=>fmt(x,2)){return `<td>${format(n*100)}</td><td>${format(n)}</td>`;}
 function showSeries(){
- const rows=seriesFor(catalog.cases.find(c=>c.id===current.id));
+ const base=catalog.cases.find(c=>c.id===current.id);
+ const rows=seriesFor(base);
+ if(base.strict){
+  const first=rows.at(-1);
+  first.scenario='With 324';
+  const second=seriesFor({...base,clc:base.strict}).at(-1);
+  second.scenario='Without 324';
+  rows.push(second);
+  $('sensitivity').innerHTML=`<strong>2018 · District forest share</strong>${[first,second].map(r=>`<div class="strip"><span>${r.scenario}</span><div><i style="width:${r.share}%"></i></div><b>${fmt(r.share,2)}%</b></div>`).join('')}<p class="small">Including transitional woodland and shrub adds ${fmt(first.inside-second.inside,2)} km² within the district (${fmt(first.share-second.share,2)} percentage points). These are two definitions of forest. Uncertainty intervals await validation.</p>`;
+ }
  $('study-area-total').textContent=`Study area · ${fmt(current.boundary_km2*100,2)} ha · ${fmt(current.boundary_km2,2)} km²`;
  $('forest-share').innerHTML=`<table class="numbers" aria-label="Forest area by map date">
  <thead><tr><th scope="col">Year</th><th scope="col">ha</th><th scope="col">km²</th><th scope="col">Share</th></tr></thead>
- <tbody>${rows.map(r=>`<tr class="${current.labels.includes(r.year)?'selected':''}"><th scope="row">${r.year}</th>${cells(r.km2)}<td><b>${fmt(r.share,2)}%</b></td></tr>`).join('')}</tbody></table>
+ <tbody>${rows.map(r=>`<tr class="${current.labels.includes(r.year)&&(!r.scenario||r.scenario===(current.useStrict?'Without 324':'With 324'))?'selected':''}"><th scope="row">${r.year}${r.scenario?'<small>'+r.scenario+'</small>':''}</th>${cells(r.km2)}<td><b>${fmt(r.share,2)}%</b></td></tr>`).join('')}</tbody></table>
  <p class="small">Areas include all mapped forest. Share counts only forest within the study boundary.</p>`;
- const csv=[['study_area','years','forest_ha','forest_km2','forest_inside_ha','forest_inside_km2','study_area_ha','study_area_km2','share_percent'],
- ...rows.map(r=>[current.name,r.year,r.km2*100,r.km2,r.inside*100,r.inside,current.boundary_km2*100,current.boundary_km2,r.share])];
+ const csv=[['study_area','years','definition','forest_ha','forest_km2','forest_inside_ha','forest_inside_km2','study_area_ha','study_area_km2','share_percent'],
+ ...rows.map(r=>[current.name,r.year,r.scenario||'Historical',r.km2*100,r.km2,r.inside*100,r.inside,current.boundary_km2*100,current.boundary_km2,r.share])];
  $('export-series').href='data:text/csv;charset=utf-8,'+encodeURIComponent('\uFEFF'+csv.map(row=>row.join(',')).join('\r\n'));
  $('export-series').download=current.id+'-forest-series.csv';
 }
@@ -53,7 +62,8 @@ function layerName(k){return k==='early'?current.labels[0]:k==='late'?current.la
 function updateStats(){
  document.querySelectorAll('[data-mode="early"],[data-mode="late"]').forEach(b=>b.textContent=layerName(b.dataset.mode));
  $('date-note').textContent=current.date_note.replace(/^\* /,'').replace(' (SMS)','');
- $('clc-note').hidden=current.files?.late!=='dolina-clc';
+ $('clc-note').hidden=!current.labels.includes('2018');
+ $('clc-note').textContent=current.useStrict?'2018 excludes transitional woodland and shrub (324).':'2018 includes transitional woodland and shrub (324).';
  $('map-title').textContent=`${current.name} · ${current.region}`;
  $('period').textContent=current.available?`${current.labels[0]} → ${current.labels[1]}`:'Forest reconstructions forthcoming';
  $('caption').textContent=current.available?'Full forest coverage · historical boundaries for context · click a polygon for its area':'Háromszék · boundary available; forest reconstructions forthcoming';
@@ -93,26 +103,34 @@ async function render(){
  }catch(e){if(ticket===request)error('Unable to load forest coverage. '+e.message);}
  finally{if(ticket===request)$('loading').hidden=true;}
 }
+let strict2018=location.hash.endsWith('/strict');
 async function chooseCase(id,pair='early',zoom=true){
  stopAnimation();
  const base=catalog.cases.find(c=>c.id===id)||catalog.cases[0];
  const select=$('comparison');
  $('pair-picker').hidden=!base.sms;
+ const useStrict=!!base.strict&&strict2018;
+ $('definition').hidden=!base.strict;
+ $('scenario').value=useStrict?'strict':'clc';
  current=base;
  if(base.sms){
-  const options={...base.sms.comparisons,original:base,...base.clc?.comparisons};
+  const options={...base.sms.comparisons,original:base,...(useStrict?base.strict:base.clc)?.comparisons};
   if(!Object.hasOwn(options,pair))pair='early';
   select.replaceChildren(...Object.entries(options).map(([key,c])=>
    new Option(c.labels.map(years).join(' → '),key)));
   select.value=pair;
   current={...base,...options[pair]};
  }
- current={...current,labels:current.labels.map(years)};
- history.replaceState(null,'','#'+base.id+(base.sms?'/'+pair:''));
+ current={...current,useStrict,labels:current.labels.map(years)};
+ history.replaceState(null,'','#'+base.id+(base.sms?'/'+pair:'')+(useStrict?'/strict':''));
  updateStats();
  if(zoom)fit();
  await render();
 }
+$('scenario').onchange=e=>{
+ strict2018=e.target.value==='strict';
+ return chooseCase(current.id,$('comparison').value,false);
+};
 $('comparison').onchange=e=>chooseCase(current.id,e.target.value,false);
 async function naturalFallback(ticket){
  if(ticket!==baseRequest)return;
@@ -142,11 +160,11 @@ async function chooseBase(){
 }
 async function init(){
  try{
-  const [cat,emp,borders,munis,lands]=await Promise.all(['catalog.json?v=series-1','empire.geojson','boundaries.geojson','municipalities.geojson','lands.geojson'].map(n=>getJSON('data/'+n)));catalog=cat;
+  const [cat,emp,borders,munis,lands]=await Promise.all(['catalog.json?v=dolina-pilot-1','empire.geojson','boundaries.geojson','municipalities.geojson','lands.geojson'].map(n=>getJSON('data/'+n)));catalog=cat;
   const outline=(data,style,tooltip=false)=>L.geoJSON(data,{pane:'borders',renderer:renderers.borders,interactive:tooltip,style:{fill:false,...style},onEachFeature:tooltip?(f,l)=>l.bindTooltip(f.properties.name):undefined});
   landsLayer=L.featureGroup([outline(lands,{color:'#fff',weight:4,opacity:.8}),outline(lands,{color:'#655367',weight:1.7,opacity:.85,dashArray:'6 3'},true)]).addTo(map);
   empireLayer=L.featureGroup([outline(emp,{color:'#fff',weight:6.5,opacity:.9}),outline(emp,{color:'#172a40',weight:3.5,opacity:.9})]).addTo(map);
-  $('chronology').innerHTML=cat.cases.map(c=>`<div class="chronology-case"><h4>${c.name} · ${c.region}</h4>${c.available?`${c.sms?'<p><b>'+years(c.sms.label)+'</b><br>'+c.sms.note.replace(' (SMS)','')+'</p>':''}<p><b>${c.periods[0]}</b><br>${c.early_note}</p><p><b>${c.periods[1]}</b><br>${c.late_note}</p>${c.clc?'<p><b>2018</b><br>'+c.clc.note+'</p>':''}`:'<p>Forest reconstructions forthcoming.</p>'}</div>`).join('');
+  $('chronology').innerHTML=cat.cases.map(c=>`<div class="chronology-case"><h4>${c.name} · ${c.region}</h4>${c.available?`${c.sms?'<p><b>'+years(c.sms.label)+'</b><br>'+c.sms.note.replace(' (SMS)','')+'</p>':''}<p><b>${c.periods[0]}</b><br>${c.early_note}</p><p><b>${c.periods[1]}</b><br>${c.late_note}</p>${c.clc?'<p><b>2018</b><br>CORINE Land Cover with or without transitional woodland and shrub (324).</p>':''}`:'<p>Forest reconstructions forthcoming.</p>'}</div>`).join('');
   boundaryLayer=L.geoJSON(borders,{pane:'borders',renderer:renderers.borders,style:{color:'#4a4336',weight:1.8,opacity:.9,fill:false},onEachFeature:(f,l)=>l.bindTooltip(f.properties.name)}).addTo(map);
   municipalityLayer=L.geoJSON(munis,{pane:'borders',renderer:renderers.borders,style:{color:'#997324',weight:2,dashArray:'3 3',opacity:.9,fill:false},onEachFeature:(f,l)=>l.bindTooltip(f.properties.name+' · municipal boundary, 1991')}).addTo(map);
   for(const c of cat.cases){const b=document.createElement('button');b.className='case';b.dataset.case=c.id;b.innerHTML=`<b>${c.name}</b><small class="${c.available?'':'pending'}">${c.available?c.region:'Forthcoming'}</small>`;b.onclick=()=>chooseCase(c.id);$('cases').append(b);}

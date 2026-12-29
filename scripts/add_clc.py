@@ -2,7 +2,8 @@ import argparse, hashlib, json, sqlite3
 from pathlib import Path
 from add_sms import OUT, combined, read, clean, save, Transformer, s, sms, export, update_csv
 
-def main(root):
+def main(root, strict=False):
+    key='strict' if strict else 'clc'
     base=root/'Perehinsko_case'
     src=base/'Copertura/Dolina_CLC18.gpkg'
     catalog=json.loads((OUT/'catalog.json').read_text(encoding='utf8'))
@@ -15,6 +16,9 @@ def main(root):
         records=db.execute('SELECT CODE_18,geom FROM ritagliato_da_maschera').fetchall()
     codes=sorted(set(code for code,_ in records))
     assert codes==[311,312,313,324]
+    if strict:
+        codes.remove(324)
+        records=[r for r in records if r[0] in codes]
     parts=[s.from_wkb(b[8+[0,32,48,48,64][(b[3]>>1)&7]:]) for _,b in records]
     # Dissolve shared boundaries before reprojection.
     union=clean(s.union_all(s.make_valid(parts)))
@@ -26,9 +30,11 @@ def main(root):
     print(len(parts),total,inside,share,imperial,flush=True)
     label='CLC 2018'
     note='CORINE Land Cover 2018. The project groups classes 311, 312, 313 and 324 as forest, including transitional woodland and shrub. Differences from historical maps may partly reflect classification and scale.'
-    d['clc']=dict(label=label,note=note,comparisons={},codes=codes,layer='ritagliato_da_maschera')
-    export('dolina-clc',b,'clc')
-    rows=[['Dolina','clc',total*100,total]]
+    if strict:
+        note='CORINE Land Cover 2018. Only classes 311, 312 and 313 are included. Transitional woodland and shrub (324) are excluded.'
+    d[key]=dict(label=label,note=note,comparisons={},codes=codes,layer='ritagliato_da_maschera')
+    export('dolina-'+key,b,key)
+    rows=[['Dolina',key,total*100,total]]
     sms_path=base/'Copertura/Dolina_SMS_cover.gpkg'
     assert hashlib.sha256(sms_path.read_bytes()).hexdigest()==d['sms']['sha256']
     for i,k in enumerate(['sms','early','late']):
@@ -43,26 +49,28 @@ def main(root):
         assert abs(stats['net']-stats['gain']+stats['loss'])<1e-6
         assert abs(stats['early']-stats['stable']-stats['loss'])<1e-6
         print(k,stats,flush=True)
-        files=dict(early='dolina-'+k,late='dolina-clc')
+        files=dict(early='dolina-'+k,late='dolina-'+key)
         for j,g in changes.items():
-            name=k+'-clc-'+j
+            name=k+'-'+key+'-'+j
             files[j]='dolina-'+name
             export(files[j],g,j)
             rows.append(['Dolina',name,g.area/1e4,g.area/1e6])
-        rows.append(['Dolina',k+'-clc-net',stats['net']*100,stats['net']])
+        rows.append(['Dolina',k+'-'+key+'-net',stats['net']*100,stats['net']])
         cov=ref['coverage']
-        d['clc']['comparisons'][k+'-clc']=dict(labels=[ref['labels'][1 if period=='late' else 0],label],files=files,stats=stats,
+        d[key]['comparisons'][k+'-clc']=dict(labels=[ref['labels'][1 if period=='late' else 0],label],files=files,stats=stats,
             date_note=[d['sms']['note'],d['early_note'],d['late_note']][i]+' '+note,
             outside_boundary_km2=dict(early=ref['outside_boundary_km2'][period],late=total-inside),
             inside_empire_km2=dict(early=ref['inside_empire_km2'][period],late=imperial),
             coverage=dict(forest_inside_km2=dict(early=cov['forest_inside_km2'][period],late=inside),
               percent=dict(early=cov['percent'][period],late=share),change_percentage_points=share-cov['percent'][period]))
     update_csv('areas.csv',rows)
-    update_csv('forest-share.csv',[['Dolina','clc',label,d['boundary_km2']*100,d['boundary_km2'],inside*100,inside,share]])
+    update_csv('forest-share.csv',[['Dolina',key,label,d['boundary_km2']*100,d['boundary_km2'],inside*100,inside,share]])
     save('catalog.json',catalog)
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser()
     parser.add_argument('gis_root',type=Path)
-    main(parser.parse_args().gis_root)
+    root=parser.parse_args().gis_root
+    main(root)
+    main(root,strict=True)
 
