@@ -1,9 +1,4 @@
 ﻿case,layer,area_ha,area_km2
-Belluno,early,108162.95728449296,1081.6295728449297
-Belluno,late,129366.56322691753,1293.6656322691754
-Belluno,stable,80811.88853180665,808.1188853180665
-Belluno,gain,48554.67469520011,485.5467469520012
-Belluno,loss,27351.068753756088,273.5106875375609
 Dolina,early,157099.5501896142,1570.995501896142
 Dolina,late,160203.28525232445,1602.0328525232444
 Dolina,stable,152323.0990896207,1523.2309908962068
@@ -54,3 +49,126 @@ Dolina,late-strict-stable,133000.07002104865,1330.0007002104865
 Dolina,late-strict-gain,19767.877403371036,197.67877403371037
 Dolina,late-strict-loss,27203.215231276365,272.0321523127636
 Dolina,late-strict-net,-7435.337827905232,-74.35337827905232
+Belluno,sms,102847.90131503958,1028.4790131503958
+Belluno,early,108080.584178755,1080.80584178755
+Belluno,late,129364.17752987139,1293.6417752987138
+Belluno,clc,210516.02784556107,2105.1602784556108
+Belluno,strict,208794.0935444776,2087.940935444776
+Belluno,early-late-stable,80810.27304946535,808.1027304946535
+Belluno,early-late-gain,48553.90448056568,485.5390448056568
+Belluno,early-late-loss,27270.31112942968,272.7031112942968
+Belluno,early-late-net,21283.593351116393,212.83593351116394
+Belluno,sms-early-stable,70854.62304890572,708.5462304890572
+Belluno,sms-early-gain,37225.96112980365,372.2596112980365
+Belluno,sms-early-loss,31993.278264710556,319.93278264710557
+Belluno,sms-early-net,5232.682863715422,52.32682863715422
+Belluno,sms-late-stable,63784.591025830436,637.8459102583043
+Belluno,sms-late-gain,65579.58650411993,655.7958650411994
+Belluno,sms-late-loss,39063.31028736189,390.6331028736189
+Belluno,sms-late-net,26516.276214831818,265.16276214831817
+Belluno,sms-clc-stable,85056.99283266693,850.5699283266694
+Belluno,sms-clc-gain,125459.03501264201,1254.59035012642
+Belluno,sms-clc-loss,17790.90848239985,177.90908482399848
+Belluno,sms-clc-net,107668.1265305215,1076.681265305215
+Belluno,sms-strict-stable,84618.74899447517,846.1874899447517
+Belluno,sms-strict-gain,124175.34454975364,1241.7534454975364
+Belluno,sms-strict-loss,18229.15232059163,182.29152320591632
+Belluno,sms-strict-net,105946.19222943802,1059.4619222943802
+Belluno,early-clc-stable,91155.54960130919,911.5554960130919
+Belluno,early-clc-gain,119360.47824208696,1193.6047824208697
+Belluno,early-clc-loss,16925.03457759239,169.25034577592388
+Belluno,early-clc-net,102435.44366680608,1024.3544366680608
+Belluno,early-strict-stable,90674.79670655276,906.7479670655275
+Belluno,early-strict-gain,118119.2968358057,1181.192968358057
+Belluno,early-strict-loss,17405.787472341945,174.05787472341945
+Belluno,early-strict-net,100713.50936572261,1007.1350936572261
+Belluno,late-clc-stable,108140.32894102318,1081.4032894102318
+Belluno,late-clc-gain,102375.69890077136,1023.7569890077135
+Belluno,late-clc-loss,21223.84858912565,212.2384858912565
+Belluno,late-clc-net,81151.85031568968,811.5185031568968
+Belluno,late-strict-stable,107630.58945764236,1076.3058945764237
+Belluno,late-strict-gain,101163.50408314622,1011.6350408314622
+Belluno,late-strict-loss,21733.588072504448,217.3358807250445
+Belluno,late-strict-net,79429.91601460622,794.2991601460621
+Belluno · historical province,sms,87846.45117132738,878.4645117132737
+Belluno · historical province,early,91792.54658243486,917.9254658243486
+Belluno · historical province,late,113433.31431164067,1134.3331431164067
+Belluno · historical province,clc,194124.53456013757,1941.245345601376
+Belluno · historical province,strict,192668.0180582051,1926.680180582051
+Belluno · historical province,early-late-stable,66856.55780814115,668.5655780814114
+Belluno · historical province,early-late-gain,46576.75650368089,465.7675650368089
+Belluno · historical province,early-late-loss,24935.988774025165,249.35988774025165
+Belluno · historical province,early-late-net,21640.7677292058,216.407677292058
+Belluno · historical province,sms-early-stable,59736.25706476462,597.3625706476462
+Belluno · historical province,sms-early-gain,32056.289517635756,320.5628951763576
+Belluno · historical province,sms-early-loss,28110.19410524634,281.1019410524634
+Belluno · historical province,sms-early-net,3946.0954111074925,39.460954111074926
+Belluno · historical province,sms-late-stable,52892.02812207759,528.9202812207759
+Belluno · historical province,sms-late-gain,60541.28618968022,605.4128618968022
+Belluno · historical province,sms-late-loss,34954.423047490025,349.54423047490025
+Belluno · historical province,sms-late-net,25586.863140313293,255.86863140313292
+Belluno · historical province,sms-clc-stable,73971.69640321044,739.7169640321044
+Belluno · historical province,sms-clc-gain,120152.83815671844,1201.5283815671844
+Belluno · historical province,sms-clc-loss,13874.754768175453,138.74754768175453
+Belluno · historical province,sms-clc-net,106278.0833888102,1062.780833888102
+Belluno · historical province,sms-strict-stable,73659.35662993061,736.5935662993062
+Belluno · historical province,sms-strict-gain,119008.66142806856,1190.0866142806856
+Belluno · historical province,sms-strict-loss,14187.094541455243,141.8709454145524
+Belluno · historical province,sms-strict-net,104821.56688687773,1048.2156688687774
+Belluno · historical province,early-clc-stable,78411.14842411119,784.1114842411118
+Belluno · historical province,early-clc-gain,115713.3861339896,1157.133861339896
+Belluno · historical province,early-clc-loss,13381.398158474836,133.81398158474835
+Belluno · historical province,early-clc-net,102331.98797770271,1023.3198797770272
+Belluno · historical province,early-strict-stable,78015.37543765598,780.1537543765598
+Belluno · historical province,early-strict-gain,114652.6426185579,1146.526426185579
+Belluno · historical province,early-strict-loss,13777.1711449232,137.77171144923201
+Belluno · historical province,early-strict-net,100875.47147577023,1008.7547147577023
+Belluno · historical province,late-clc-stable,95660.98433246216,956.6098433246216
+Belluno · historical province,late-clc-gain,98463.55022404116,984.6355022404116
+Belluno · historical province,late-clc-loss,17772.329979478596,177.723299794786
+Belluno · historical province,late-clc-net,80691.22024849692,806.9122024849692
+Belluno · historical province,late-strict-stable,95239.35448593464,952.3935448593465
+Belluno · historical province,late-strict-gain,97428.66356871341,974.2866356871341
+Belluno · historical province,late-strict-loss,18193.95982600428,181.93959826004283
+Belluno · historical province,late-strict-net,79234.70374656444,792.3470374656443
+Belluno · three municipalities,sms,15001.450143698057,150.01450143698057
+Belluno · three municipalities,early,16288.037596315527,162.88037596315527
+Belluno · three municipalities,late,15930.863218208042,159.30863218208043
+Belluno · three municipalities,clc,16391.493285423123,163.91493285423124
+Belluno · three municipalities,strict,16126.07548627274,161.2607548627274
+Belluno · three municipalities,early-late-stable,13953.715241007507,139.53715241007507
+Belluno · three municipalities,early-late-gain,1977.1479772034115,19.771479772034116
+Belluno · three municipalities,early-late-loss,2334.3223554691394,23.34322355469139
+Belluno · three municipalities,early-late-net,-357.17437810748515,-3.5717437810748516
+Belluno · three municipalities,sms-early-stable,11118.365984151002,111.18365984151
+Belluno · three municipalities,sms-early-gain,5169.671612157864,51.69671612157864
+Belluno · three municipalities,sms-early-loss,3883.0841594705844,38.830841594705845
+Belluno · three municipalities,sms-early-net,1286.5874526174696,12.865874526174695
+Belluno · three municipalities,sms-late-stable,10892.562903754302,108.92562903754303
+Belluno · three municipalities,sms-late-gain,5038.300314438514,50.383003144385135
+Belluno · three municipalities,sms-late-loss,4108.887239887834,41.08887239887834
+Belluno · three municipalities,sms-late-net,929.4130745099842,9.294130745099842
+Belluno · three municipalities,sms-clc-stable,11085.296429460135,110.85296429460135
+Belluno · three municipalities,sms-clc-gain,5306.196855919133,53.06196855919133
+Belluno · three municipalities,sms-clc-loss,3916.1537142379398,39.161537142379395
+Belluno · three municipalities,sms-clc-net,1390.0431417250663,13.900431417250664
+Belluno · three municipalities,sms-strict-stable,10959.392364548146,109.59392364548147
+Belluno · three municipalities,sms-strict-gain,5166.6831216807595,51.666831216807594
+Belluno · three municipalities,sms-strict-loss,4042.0577791499286,40.420577791499284
+Belluno · three municipalities,sms-strict-net,1124.625342574683,11.24625342574683
+Belluno · three municipalities,early-clc-stable,12744.401177197979,127.44401177197979
+Belluno · three municipalities,early-clc-gain,3647.092108225122,36.47092108225122
+Belluno · three municipalities,early-clc-loss,3543.6364191175544,35.43636419117554
+Belluno · three municipalities,early-clc-net,103.45568910759688,1.0345568910759688
+Belluno · three municipalities,early-strict-stable,12659.42126889679,126.5942126889679
+Belluno · three municipalities,early-strict-gain,3466.6542173759362,34.66654217375936
+Belluno · three municipalities,early-strict-loss,3628.6163274187365,36.286163274187366
+Belluno · three municipalities,early-strict-net,-161.9621100427866,-1.619621100427866
+Belluno · three municipalities,late-clc-stable,12479.344608561003,124.79344608561003
+Belluno · three municipalities,late-clc-gain,3912.148676862187,39.12148676862187
+Belluno · three municipalities,late-clc-loss,3451.518609647121,34.51518609647121
+Belluno · three municipalities,late-clc-net,460.630067215082,4.60630067215082
+Belluno · three municipalities,late-strict-stable,12391.234971707898,123.91234971707898
+Belluno · three municipalities,late-strict-gain,3734.840514564939,37.34840514564939
+Belluno · three municipalities,late-strict-loss,3539.62824650023,35.3962824650023
+Belluno · three municipalities,late-strict-net,195.21226806469858,1.9521226806469858
