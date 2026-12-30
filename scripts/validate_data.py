@@ -5,7 +5,20 @@ sys.path.insert(0,str(ROOT/'.gis-deps'))
 from shapely.geometry import shape
 DATA=ROOT/'dist/data';cat=json.loads((DATA/'catalog.json').read_text(encoding='utf-8'))
 assert len(cat['cases'])==4
-cases=cat['cases']
+cases=cat['cases'][:]
+for parent in cat['cases']:
+    scopes=parent.get('scopes',{})
+    if not scopes: continue
+    cases.extend([{**parent,**part} for part in scopes.values()])
+    assert abs(sum(part['boundary_km2'] for part in scopes.values())-parent['boundary_km2'])<1e-6
+    def pairs(d):
+        yield d
+        for group in ('sms','clc','strict'):
+            yield from d[group]['comparisons'].values()
+    for total,a,b in zip(pairs(parent),*(pairs(part) for part in scopes.values()),strict=True):
+        for k in ('early','late','stable','gain','loss','net'):
+            assert abs(a['stats'][k]+b['stats'][k]-total['stats'][k])<1e-6
+checked={}
 for c in cases + [{**case, **pair} for case in cases for group in ('sms','clc','strict') for pair in case.get(group,{}).get('comparisons',{}).values()]:
     assert -180<c['bounds'][0]<c['bounds'][2]<180
     assert -90<c['bounds'][1]<c['bounds'][3]<90
@@ -19,6 +32,10 @@ for c in cases + [{**case, **pair} for case in cases for group in ('sms','clc','
     for lhs,rhs in [(s['early'],s['stable']+s['loss']),(s['late'],s['stable']+s['gain']),(s['net'],s['gain']-s['loss'])]: assert abs(lhs-rhs)<1e-6
     for k in ['early','late','stable','gain','loss']:
         stem=c.get('files',{}).get(k,c['id']+'-'+k)
+        if stem in checked:
+            assert abs(checked[stem]-s[k])<1e-6
+            continue
+        checked[stem]=s[k]
         with gzip.open(DATA/f'{stem}.full.geojson.gz','rt',encoding='utf-8') as f: full=json.load(f)
         assert abs(sum(f['properties']['area_km2'] for f in full['features'])-s[k])<1e-6
         assert all(shape(f['geometry']).is_valid for f in full['features'])

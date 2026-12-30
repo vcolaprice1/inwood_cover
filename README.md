@@ -54,7 +54,7 @@ python scripts/validate_data.py
 
 The input directory must contain the supplied files under unique names. The imperial shapefile requires its accompanying SHX, DBF and PRJ files. Input files are read only. The catalogue records filenames, SHA-256 fingerprints, source CRS and geometry repairs for provenance, although filenames are not discussed in the interface.
 
-Each reconstruction is repaired, projected to EPSG:3035 and dissolved before calculating areas. Persistence is the intersection; gain is later minus earlier; loss is earlier minus later. Net change is gain minus loss. Within-period overlaps are counted once. All supplied forest coverage is retained without clipping to the administrative or imperial boundaries. Out-of-boundary areas are reported in the methods panel.
+Each reconstruction is repaired, projected to EPSG:3035 and dissolved before calculating areas. Persistence is the intersection; gain is later minus earlier; loss is earlier minus later. Net change is gain minus loss. Within-period overlaps are counted once. Only Belluno is clipped to the selected administrative masks. The imperial outlines are contextual throughout. Out-of-boundary areas are reported in the methods panel.
 
 The web map uses WGS84 geometry simplified by 5 m and omits components below 25 m² for display only. Full analytical GeoJSON downloads and statistics preserve all components without these display filters. Final WGS84 exports are repaired for numerical degeneracies introduced by reprojection. No independent survey-footprint mask was supplied; comparable coverage is assumed. Map differences are not automatically real forest changes, and annual rates are not estimated.
 
@@ -86,7 +86,16 @@ Natural Earth fallback data derive from 1:50m land, lakes and rivers, clipped to
 
 ## Forest share of the study area
 
-The sidebar reports the total study boundary area and the percentage covered by forest in each reconstruction. Forest share = (total reconstructed forest minus forest outside the study boundary) / total study boundary area × 100. The denominator includes all land and water in the boundary, including the three municipalities for Belluno. Changes in this share are percentage points. Full forest-area totals and map layers remain unchanged. The ten-record CSV is `dist/data/forest-share.csv`. Run `python scripts/coverage_ratios.py` to refresh these values from analytical areas; full data preparation also generates them.
+The sidebar reports the total study boundary area and the percentage covered by forest in each reconstruction. Forest share = (total reconstructed forest minus forest outside the study boundary) / total study boundary area × 100. The denominator includes all land and water in the selected territory. Changes in this share are percentage points. See dist/data/forest-share.csv.
+
+## Belluno territories and dates
+
+Run python scripts/belluno.py GIS_ROOT after the initial data build and metadata updates, then python scripts/validate_data.py. The new script also refreshes Belluno rows in both CSV files. The original unclipped pair remains archived under its original file names. The catalogue points to clipped files for all interactive Belluno views.
+
+- The 1881 province excludes the three Tyrolean municipalities. Their 1991 polygons take precedence in the 0.202 km² boundary overlap. The combined view unites the two disjoint masks.
+- The two Second Military Survey vectors are clipped separately. Reported Lombardy–Venetia publication dates (1820–1824) and observed sheet dates (1826 and 1827) differ. Tyrolean survey dates span 1816–1820. The year buttons summarize these ranges.
+- The two Third Military Survey reconstructions are split by the same masks. For CORINE 2018 the wider input also includes much of the province, so only its intersection with the three municipalities is used. The provincial source supplies the rest. Both definitions are available.
+- Links such as #belluno/sms-clc/province/strict and #belluno/original/towns preserve the selected comparison. The combined and separate territories are alternative views and must never be added together.
 
 ## Second Military Survey
 

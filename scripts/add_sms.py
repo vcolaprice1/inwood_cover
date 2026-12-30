@@ -11,7 +11,7 @@ def sms(path):
         parts = [s.from_wkb(b[8+[0,32,48,48,64][(b[3]>>1)&7]:]) for b, in db.execute('SELECT geom FROM parti_singole')]
     return clean(s.union_all(s.transform(s.make_valid(parts),project,interleaved=False)))
 
-def export(name, geom, key):
+def export(name, geom, key, case='Dolina'):
     parts = list(s.get_parts(geom))
     for display in (True,False):
         features=[]
@@ -19,7 +19,7 @@ def export(name, geom, key):
             if display and p.area<25: continue
             q=s.transform(p.simplify(5) if display else p, TO_WEB, interleaved=False)
             if not q.is_valid: q=clean(q)
-            props=dict(case='Dolina',component=i,area_ha=p.area/1e4,area_km2=p.area/1e6)
+            props=dict(case=case,component=i,area_ha=p.area/1e4,area_km2=p.area/1e6)
             props['class']=key
             features.append('{"type":"Feature","properties":'+json.dumps(props)+',"geometry":'+s.to_geojson(q)+'}')
         data=('{"type":"FeatureCollection","features":['+','.join(features)+']}').encode()
@@ -81,4 +81,3 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser()
     parser.add_argument('gis_root',type=Path)
     main(parser.parse_args().gis_root)
-
