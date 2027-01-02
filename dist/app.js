@@ -13,7 +13,7 @@ const renderers=Object.fromEntries(['early','late','changes','borders','natural'
 let empireLayer,landsLayer,boundaryLayer,municipalityLayer,visibleLayers=[];
 function error(message){$('map-error').textContent=message;$('map-error').hidden=!message;}
 async function getJSON(path){if(!dataCache.has(path)){dataCache.set(path,fetch(path).then(r=>{if(!r.ok)throw new Error(`File unavailable: ${path}`);return r.json();}).catch(e=>{dataCache.delete(path);throw e;}));}return dataCache.get(path);}
-function years(label){return label.replace(/[^0-9–-]/g,'');}
+function years(label){return label.split(' / ').map(part=>part.replace(/[^0-9–-]/g,'')).join(' / ');}
 function seriesFor(base){
  const dates=new Map();
  for(const pair of [base,...Object.values(base.sms?.comparisons||{}),...Object.values(base.clc?.comparisons||{})]){
@@ -145,6 +145,7 @@ async function chooseCase(id,pair='original',zoom=true){
    maps.set(years(v),opt.files?.[key]||base.id+'-'+key);
   });
  }
+ $('years').classList.toggle('dual-date',base.id==='haromszek');
  const dates=[...maps.keys()].sort((a,b)=>parseInt(a)-parseInt(b));
  if(!maps.has(singleYear))singleYear=dates[0];
  singleStem=maps.get(singleYear);
@@ -200,7 +201,7 @@ async function chooseBase(){
 }
 async function init(){
  try{
-  const [cat,emp,borders,munis,lands]=await Promise.all(['catalog.json?v=atlas-bl-4','empire.geojson','boundaries.geojson','municipalities.geojson','lands.geojson'].map(n=>getJSON('data/'+n)));catalog=cat;
+  const [cat,emp,borders,munis,lands]=await Promise.all(['catalog.json?v=atlas-harom-1','empire.geojson','boundaries.geojson','municipalities.geojson','lands.geojson'].map(n=>getJSON('data/'+n)));catalog=cat;
   const outline=(data,style,tooltip=false)=>L.geoJSON(data,{pane:'borders',renderer:renderers.borders,interactive:tooltip,style:{fill:false,...style},onEachFeature:tooltip?(f,l)=>l.bindTooltip(f.properties.name):undefined});
   landsLayer=L.featureGroup([outline(lands,{color:'#fff',weight:4,opacity:.8}),outline(lands,{color:'#655367',weight:1.7,opacity:.85,dashArray:'6 3'},true)]).addTo(map);
   empireLayer=L.featureGroup([outline(emp,{color:'#fff',weight:6.5,opacity:.9}),outline(emp,{color:'#172a40',weight:3.5,opacity:.9})]).addTo(map);

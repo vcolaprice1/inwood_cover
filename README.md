@@ -108,3 +108,7 @@ Dolina uses the union of classes 311, 312, 313 and 324 in the clipped layer `rit
 ## Dolina sensitivity analysis
 
 Run scripts/add_clc.py after scripts/add_sms.py to build both definitions. The standard link #dolina/late-clc includes class 324. Append /strict for classes 311, 312 and 313 only. Both rows appear in the time series. Full totals and change layers use the complete mapped extent. Forest shares use only the area inside the district. The scenario spread is not an uncertainty interval.
+
+## Háromszék · Second Military Survey
+
+Run `python scripts/add_sms.py GIS_ROOT --case haromszek`. The two sheet ranges 1853–1858 and 1869–1870 represent a single baseline. The GeoPackage has two overlapping layers in EPSG:3844 without date attributes. The county-wide layer `ritagliato_da_maschera` is used alone. The smaller layer overlaps it by approximately 1,193.70 km² out of 1,193.94 km². The links #haromszek/early and #haromszek/late compare the baseline with 1875–1876 and 1914–1918 respectively.

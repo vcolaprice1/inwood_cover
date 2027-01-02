@@ -65,3 +65,7 @@ aside .intro h1{font-size:38px;line-height:1.04;margin:7px 0}
 @media(min-width:901px){main{grid-template-columns:370px minmax(0,1fr)}aside{padding:22px 23px}}
 @container (max-width:288px){.choices button{font-size:10px}}
 @container (min-width:310px){#years{grid-template-columns:repeat(4,1fr)}#years button:nth-last-child(2):first-child,#years button:nth-child(2):last-child{grid-column:span 2}}
+#years.dual-date{grid-template-columns:repeat(2,minmax(0,1fr))}
+#years.dual-date button:first-child,#years.dual-date ~ .compare #pairs button{grid-column:1/-1}
+#forest-share .numbers tbody th{white-space:normal;overflow-wrap:normal}
+#forest-share .numbers tbody th:first-child{max-width:90px}
